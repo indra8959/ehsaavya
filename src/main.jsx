@@ -1,3 +1,4 @@
+import { StorefrontPageTitle } from './page-title.js';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -440,7 +441,7 @@ function ScrollOnNavigation() {
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <CatalogProvider><Routes>
+    <CatalogProvider><StorefrontPageTitle /><Routes>
       <Route path="/gallery/:galleryId" element={<><ScrollOnNavigation /><ScanGalleryPage /></>} />
       <Route path="/admin/*" element={<><ScrollOnNavigation /><AdminPage /></>} />
       <Route path="*" element={<App />} />

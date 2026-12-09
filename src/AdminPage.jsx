@@ -1,3 +1,4 @@
+import { useAdminPageTitle } from './page-title.js';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { formatPrice, useCatalog } from './books.jsx';
@@ -48,6 +49,8 @@ export default function AdminPage() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const admin = override === undefined ? session.data : override;
+  const loading = override === undefined && !session.data && !session.error;
+  useAdminPageTitle(Boolean(admin), loading);
 
   async function submit(action) {
     setBusy(true);
@@ -85,7 +88,7 @@ export default function AdminPage() {
       </header>
       <main className="admin-main">
         <Feedback error={error || (session.error?.status !== 401 && session.error)} />
-        {override === undefined && !session.data && !session.error ? <p role="status">Loading…</p> : admin ? (
+        {loading ? <p role="status">Loading…</p> : admin ? (
           <Routes>
             <Route index element={<AdminList key="orders" />} />
             <Route path="orders/:orderId" element={<AdminOrder />} />

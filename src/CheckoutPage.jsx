@@ -1,3 +1,4 @@
+import { usePageTitle } from './page-title.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EditionPrice, OrderTotals, getCartItems, getCartPricing, formatPrice, useCatalog, useStorePrice } from './books.jsx';
@@ -111,6 +112,7 @@ export default function CheckoutPage({ cart, user, onPaid }) {
   const [method, setMethod] = useState(paymentMethods[0][0]);
   const [editingMethod, setEditingMethod] = useState(false);
   const [paid, setPaid] = useState(null);
+  usePageTitle(paid ? 'Payment confirmed' : 'Checkout');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const paymentInProgress = useRef(false);
