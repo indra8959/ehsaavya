@@ -1,0 +1,27 @@
+.profile-page .profile-hero {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(52px, 10vw, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f2dbe6;
+  color: var(--shop-brand);
+  font: 600 clamp(1.25rem, 4vw, 2rem) 'Playfair Display', Georgia, serif;
+}
+.profile-hero .order-hero-reference { margin-top: .35rem; }
+.profile-details { margin: 0; }
+.profile-details > div { padding: .85rem 0; border-bottom: 1px solid #eadbd7; }
+.profile-details > div:first-child { padding-top: 0; }
+.profile-details > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.profile-details dt { color: var(--shop-muted); font-size: .9rem; }
+.profile-details dd { margin: .3rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.profile-actions .shop-action { display: flex; }
+.profile-actions > .text-button { display: block; margin-top: 1.15rem; }
+.profile-actions > .with-account-icon { display: inline-flex; }

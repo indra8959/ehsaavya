@@ -1,0 +1,302 @@
+[
+  {
+    "id": "moonlit",
+    "title": "The Moonlit Forest",
+    "category": "Kids’ adventure",
+    "description": "A little reader follows a trail of fireflies into a forest full of surprises.",
+    "image": "/catalog/cover.webp",
+    "example": "Anaya",
+    "position": 0,
+    "active": true,
+    "format": "Personalized Hardcover Novel",
+    "variants": [
+      {
+        "id": "essential",
+        "name": "Essential",
+        "price": 1399,
+        "pages": "50–80",
+        "media": 20
+      },
+      {
+        "id": "signature",
+        "name": "Signature",
+        "price": 3599,
+        "pages": "120–180",
+        "media": 50
+      },
+      {
+        "id": "legacy",
+        "name": "Legacy",
+        "price": 5999,
+        "pages": "250–400",
+        "media": 200
+      }
+    ],
+    "features": [
+      "A personalized novel written from your own story",
+      "Hardcover edition",
+      "10–20 chapters shaped from your memories",
+      "Custom cover design included. Share ideas and reference images in Story Step 2.",
+      "Your choice of title and author name",
+      "Book language of your choice: English, Hindi, or Hinglish",
+      "A one-hour story-sharing call or the option to send voice notes",
+      "Review before printing with unlimited corrections"
+    ],
+    "timeline": [
+      [
+        "Order confirmed"
+      ],
+      [
+        "You submit your story"
+      ],
+      [
+        "Receive your novel for review",
+        "8–12 days"
+      ],
+      [
+        "Review and request corrections",
+        "1–6 days"
+      ],
+      [
+        "Printing queue",
+        "9–13 days"
+      ],
+      [
+        "Dispatch and delivery",
+        "3–5 days"
+      ]
+    ],
+    "questions": [
+      [
+        "What is a personalized novel?",
+        "It is a real printed book based on your life, with you as the main character. Share your memories like you would with a friend, by typing them or sending voice notes in English, Hindi, or Hinglish. Our team shapes them into a novel for you to review before printing."
+      ],
+      [
+        "Do I have to write the full book myself?",
+        "Share your memories in texts, voice notes, and photos. The Ehsaavya team writes and designs the book, and you review it before it goes to print."
+      ],
+      [
+        "What if my story is incomplete?",
+        "Rough memories, voice notes, photos, chat excerpts, and bullet points are enough to get started. Our team shapes them into a novel, then sends it to you for review."
+      ],
+      [
+        "Free shipping and returns",
+        "Shipping is free. Delivery is estimated at 4–6 weeks after you share your story. Track your order using the number emailed to you or through My Account.\nCustomized books are ineligible for return. Cancellation and refund options are limited once work has started.\nEach Ehsaavya order is delivered in sustainably designed packaging."
+      ]
+    ],
+    "moments": [
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/3EyYfHe6UoZFJe1oHxw3GwokqSY.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DODxIySM7zskcpO6HZOimtUSGGM.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DSNPkJTGdEJXDBb0gGcAKKqBNk.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/MMKy5N2YLf2hdvCSDBMca6Ls.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/OsMEjGwAZR21m0f69j6KE8ZnxV8.mp4"
+    ],
+    "delivery": "Estimated delivery is 4–6 weeks after you share your story with us.",
+    "howItWorks": [
+      "Click Add to Cart, then sign in to check out. Enter your delivery PIN code to look up the city and state. After payment, open the customization page.",
+      "Share your story in English, Hindi, or Hinglish. Type your memories, attach voice notes, or book a call, then choose Continue.",
+      "In Step 2, enter the title and author name for your cover. Share design ideas and upload any reference images.",
+      "Review the final PDF and cover design. Once you approve them, we print and deliver the book."
+    ]
+  },
+  {
+    "id": "love",
+    "title": "A Love Story",
+    "category": "For couples",
+    "description": "A keepsake for the small moments that made your story yours.",
+    "image": "/catalog/cover-love.webp",
+    "example": "Mira & Dev",
+    "position": 1,
+    "active": true,
+    "format": "Personalized Hardcover Novel",
+    "variants": [
+      {
+        "id": "essential",
+        "name": "Essential",
+        "price": 1399,
+        "pages": "50–80",
+        "media": 20
+      },
+      {
+        "id": "signature",
+        "name": "Signature",
+        "price": 3599,
+        "pages": "120–180",
+        "media": 50
+      },
+      {
+        "id": "legacy",
+        "name": "Legacy",
+        "price": 5999,
+        "pages": "250–400",
+        "media": 200
+      }
+    ],
+    "features": [
+      "A personalized novel written from your own story",
+      "Hardcover edition",
+      "10–20 chapters shaped from your memories",
+      "Custom cover design included. Share ideas and reference images in Story Step 2.",
+      "Your choice of title and author name",
+      "Book language of your choice: English, Hindi, or Hinglish",
+      "A one-hour story-sharing call or the option to send voice notes",
+      "Review before printing with unlimited corrections"
+    ],
+    "timeline": [
+      [
+        "Order confirmed"
+      ],
+      [
+        "You submit your story"
+      ],
+      [
+        "Receive your novel for review",
+        "8–12 days"
+      ],
+      [
+        "Review and request corrections",
+        "1–6 days"
+      ],
+      [
+        "Printing queue",
+        "9–13 days"
+      ],
+      [
+        "Dispatch and delivery",
+        "3–5 days"
+      ]
+    ],
+    "questions": [
+      [
+        "What is a personalized novel?",
+        "It is a real printed book based on your life, with you as the main character. Share your memories like you would with a friend, by typing them or sending voice notes in English, Hindi, or Hinglish. Our team shapes them into a novel for you to review before printing."
+      ],
+      [
+        "Do I have to write the full book myself?",
+        "Share your memories in texts, voice notes, and photos. The Ehsaavya team writes and designs the book, and you review it before it goes to print."
+      ],
+      [
+        "What if my story is incomplete?",
+        "Rough memories, voice notes, photos, chat excerpts, and bullet points are enough to get started. Our team shapes them into a novel, then sends it to you for review."
+      ],
+      [
+        "Free shipping and returns",
+        "Shipping is free. Delivery is estimated at 4–6 weeks after you share your story. Track your order using the number emailed to you or through My Account.\nCustomized books are ineligible for return. Cancellation and refund options are limited once work has started.\nEach Ehsaavya order is delivered in sustainably designed packaging."
+      ]
+    ],
+    "moments": [
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/3EyYfHe6UoZFJe1oHxw3GwokqSY.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DODxIySM7zskcpO6HZOimtUSGGM.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DSNPkJTGdEJXDBb0gGcAKKqBNk.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/MMKy5N2YLf2hdvCSDBMca6Ls.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/OsMEjGwAZR21m0f69j6KE8ZnxV8.mp4"
+    ],
+    "delivery": "Estimated delivery is 4–6 weeks after you share your story with us.",
+    "howItWorks": [
+      "Click Add to Cart, then sign in to check out. Enter your delivery PIN code to look up the city and state. After payment, open the customization page.",
+      "Share your story in English, Hindi, or Hinglish. Type your memories, attach voice notes, or book a call, then choose Continue.",
+      "In Step 2, enter the title and author name for your cover. Share design ideas and upload any reference images.",
+      "Review the final PDF and cover design. Once you approve them, we print and deliver the book."
+    ]
+  },
+  {
+    "id": "personal",
+    "title": "The Story of My Life",
+    "category": "Personal story",
+    "description": "A book for the chapters, memories, and milestones worth revisiting.",
+    "image": "/catalog/cover-personal.webp",
+    "example": "Riya",
+    "position": 2,
+    "active": true,
+    "format": "Personalized Hardcover Novel",
+    "variants": [
+      {
+        "id": "essential",
+        "name": "Essential",
+        "price": 1399,
+        "pages": "50–80",
+        "media": 20
+      },
+      {
+        "id": "signature",
+        "name": "Signature",
+        "price": 3599,
+        "pages": "120–180",
+        "media": 50
+      },
+      {
+        "id": "legacy",
+        "name": "Legacy",
+        "price": 5999,
+        "pages": "250–400",
+        "media": 200
+      }
+    ],
+    "features": [
+      "A personalized novel written from your own story",
+      "Hardcover edition",
+      "10–20 chapters shaped from your memories",
+      "Custom cover design included. Share ideas and reference images in Story Step 2.",
+      "Your choice of title and author name",
+      "Book language of your choice: English, Hindi, or Hinglish",
+      "A one-hour story-sharing call or the option to send voice notes",
+      "Review before printing with unlimited corrections"
+    ],
+    "timeline": [
+      [
+        "Order confirmed"
+      ],
+      [
+        "You submit your story"
+      ],
+      [
+        "Receive your novel for review",
+        "8–12 days"
+      ],
+      [
+        "Review and request corrections",
+        "1–6 days"
+      ],
+      [
+        "Printing queue",
+        "9–13 days"
+      ],
+      [
+        "Dispatch and delivery",
+        "3–5 days"
+      ]
+    ],
+    "questions": [
+      [
+        "What is a personalized novel?",
+        "It is a real printed book based on your life, with you as the main character. Share your memories like you would with a friend, by typing them or sending voice notes in English, Hindi, or Hinglish. Our team shapes them into a novel for you to review before printing."
+      ],
+      [
+        "Do I have to write the full book myself?",
+        "Share your memories in texts, voice notes, and photos. The Ehsaavya team writes and designs the book, and you review it before it goes to print."
+      ],
+      [
+        "What if my story is incomplete?",
+        "Rough memories, voice notes, photos, chat excerpts, and bullet points are enough to get started. Our team shapes them into a novel, then sends it to you for review."
+      ],
+      [
+        "Free shipping and returns",
+        "Shipping is free. Delivery is estimated at 4–6 weeks after you share your story. Track your order using the number emailed to you or through My Account.\nCustomized books are ineligible for return. Cancellation and refund options are limited once work has started.\nEach Ehsaavya order is delivered in sustainably designed packaging."
+      ]
+    ],
+    "moments": [
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/3EyYfHe6UoZFJe1oHxw3GwokqSY.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DODxIySM7zskcpO6HZOimtUSGGM.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/DSNPkJTGdEJXDBb0gGcAKKqBNk.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/MMKy5N2YLf2hdvCSDBMca6Ls.mp4",
+      "https://pub-7e181705a50a4282bac24e748cb16683.r2.dev/OsMEjGwAZR21m0f69j6KE8ZnxV8.mp4"
+    ],
+    "delivery": "Estimated delivery is 4–6 weeks after you share your story with us.",
+    "howItWorks": [
+      "Click Add to Cart, then sign in to check out. Enter your delivery PIN code to look up the city and state. After payment, open the customization page.",
+      "Share your story in English, Hindi, or Hinglish. Type your memories, attach voice notes, or book a call, then choose Continue.",
+      "In Step 2, enter the title and author name for your cover. Share design ideas and upload any reference images.",
+      "Review the final PDF and cover design. Once you approve them, we print and deliver the book."
+    ]
+  }
+]

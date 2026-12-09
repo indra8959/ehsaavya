@@ -1,0 +1,8 @@
+.store-policy { max-width: 48rem; margin-inline: auto; }
+.store-policy h1 { margin: 0 0 1.75rem; font: 600 clamp(2rem, 6vw, 3.5rem) Georgia, serif; }
+.store-policy section { border-top: 1px solid #eadbd7; padding-block: 1.15rem; }
+.store-policy h2 { margin: 0 0 .45rem; font: 600 1.4rem Georgia, serif; }
+.store-policy p { margin: 0; line-height: 1.65; }
+.store-policy a { color: var(--shop-brand); }
+.analytics-preference { display: inline-flex; align-items: center; gap: .55rem; margin-block: .9rem .35rem; cursor: pointer; }
+.analytics-preference input { accent-color: var(--shop-brand); }

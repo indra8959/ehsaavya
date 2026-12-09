@@ -1,0 +1,81 @@
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:1.5rem;margin-top:1.5rem}
+.checkout-panel{border:1px solid #eadbd7;border-radius:16px;background:#fffdfb;padding:clamp(1.1rem,3vw,2rem)}
+.checkout-panel h2{font-size:clamp(1.55rem,3vw,2.1rem);margin-bottom:1.15rem}
+.checkout-layout aside p{display:flex;justify-content:space-between;gap:.8rem;line-height:1.5}
+.checkout-layout aside p:last-of-type{border-top:1px solid #eadbd7;padding-top:.8rem;font-weight:700}
+.checkout-layout aside .shop-action{width:100%}
+.checkout-form label{display:block;font-size:.9rem;font-weight:700;margin-bottom:.85rem}
+.checkout-form .entry{margin-top:.3rem}
+.checkout-form textarea{display:block;min-height:76px;resize:vertical}
+.checkout-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.checkout-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:1rem}
+.checkout-method{grid-template-columns:auto 1fr}
+.checkout-message{padding:.7rem .9rem;background:#f5e6e7;border-radius:8px;line-height:1.5}
+.checkout-hint{font-size:.9rem;color:var(--shop-muted)}
+.shop-action:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){.checkout-layout{grid-template-columns:1fr}.checkout-fields{grid-template-columns:1fr 1fr}}
+.order-list{list-style:none;margin:0 0 1rem;padding-inline-start:0}
+.order-list.checkout-panel{padding-inline-start:clamp(1.1rem,3vw,2rem)}
+.order-list li{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .85rem;padding-block:.7rem;border-bottom:1px solid #eadbd7;overflow-wrap:anywhere}
+.order-list li a{color:var(--shop-brand);font-weight:700;text-underline-offset:3px}
+.order-list li strong{margin-inline-start:auto}
+.order-side{display:grid;gap:1rem;min-width:0}
+.order-status{display:inline-block;margin:0;font-weight:700;color:#51402f;background:#f3e8da;border-radius:999px;padding:.35rem .7rem}
+.order-reference dt{font-weight:700}
+.order-reference dd{margin:.2rem 0 .7rem;overflow-wrap:anywhere}
+.order-address{display:grid;gap:.3rem;font-style:normal;overflow-wrap:anywhere}
+.checkout-panel .order-summary-discount strong { color: #216548; }
+
+.payment-confirmation {
+  max-width: 46rem;
+  margin: clamp(.5rem, 3vw, 2rem) auto;
+  overflow: hidden;
+  border: 1px solid #e7d6db;
+  border-radius: 1.5rem;
+  background: #fffdfa;
+  box-shadow: 0 16px 45px #47213212;
+}
+.payment-confirmation-header {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  padding: clamp(1.75rem, 6vw, 3.5rem) 1rem;
+  background: radial-gradient(ellipse at top, #e3f0e8, transparent 70%), #f9edee;
+  text-align: center;
+}
+.payment-confirmation-mark {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  border: 1px solid #accdb8;
+  border-radius: 50%;
+  background: #f6fffa;
+  color: #246346;
+  font-size: 1.85rem;
+  font-weight: 700;
+}
+.payment-confirmation-header h1 { margin: 0; font-size: clamp(1.85rem, 6.5vw, 3.1rem); }
+.payment-confirmation-header h1:focus { outline: none; }
+.payment-confirmation-header p, .payment-confirmation-next p { margin: 0; color: var(--shop-muted); line-height: 1.55; }
+.payment-confirmation-receipt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .85rem 1.25rem;
+  margin: 0;
+  border-bottom: 1px solid #eadbd7;
+  padding: 1rem clamp(1rem, 5vw, 2.3rem);
+}
+.payment-confirmation-receipt dt { font-size: .85rem; color: var(--shop-muted); }
+.payment-confirmation-receipt dd { margin: .3rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.payment-confirmation-next { padding: 1.35rem clamp(1rem, 5vw, 2.3rem) 1rem; }
+.payment-confirmation-next h2 { margin: 0 0 .45rem; font-size: clamp(1.4rem, 4vw, 1.85rem); }
+.payment-confirmation-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.payment-confirmation-home { display: inline-block; margin: 0 clamp(1rem, 5vw, 2.3rem) 1.3rem; color: var(--shop-brand); text-underline-offset: .2em; }
+@media (max-width: 480px) {
+  .payment-confirmation-actions .shop-action { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .payment-confirmation-mark { animation: payment-mark-in .32s ease-out both; }
+  @keyframes payment-mark-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+}

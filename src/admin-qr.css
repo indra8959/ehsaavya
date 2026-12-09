@@ -1,0 +1,8 @@
+.admin-qr-grid { align-items: start; }
+.admin-qr-form { display: grid; gap: 1rem; }
+.admin-qr-form button { justify-self: start; }
+.admin .admin-qr-check { display: flex; align-items: center; gap: .55rem; font-weight: 400; cursor: pointer; }
+.admin .admin-qr-check input { width: auto; margin: 0; accent-color: #762946; }
+.admin-qr-preview { text-align: center; }
+.admin-qr-preview canvas { display: block; width: min(100%, 19rem); height: auto; margin: .75rem auto; border-radius: .7rem; background: #fff; }
+.admin-qr-url { overflow-wrap: anywhere; }

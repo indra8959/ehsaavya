@@ -1,0 +1,35 @@
+.sign-out-trigger {
+  display: inline-flex;
+  margin-top: 1rem;
+  padding: .55rem .8rem;
+  border: 1px solid #dac3ce;
+  border-radius: .6rem;
+  background: #fff8f8;
+  color: #6f2846;
+  font: inherit;
+  cursor: pointer;
+}
+.sign-out-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid #ead1dc;
+  border-radius: 1.2rem;
+  background: #fff8f6;
+  color: #39202e;
+  box-shadow: 0 20px 65px #25121f45;
+}
+.sign-out-dialog::backdrop { background: #25121f99; }
+.sign-out-dialog h2 { margin: 0; font: 600 1.55rem Georgia, serif; }
+.sign-out-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; margin-top: 1.35rem; }
+.sign-out-dialog-actions button {
+  padding: .65rem .9rem;
+  border: 1px solid #dac3ce;
+  border-radius: .6rem;
+  background: white;
+  color: #39202e;
+  font: inherit;
+  cursor: pointer;
+}
+.sign-out-dialog-actions button:last-child { background: #6f2846; color: white; border-color: #6f2846; }
+.sign-out-dialog-actions button:disabled { opacity: .65; cursor: wait; }

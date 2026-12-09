@@ -1,0 +1,9 @@
+main.scan-gallery { display: block; min-height: 100svh; padding: clamp(1rem, 4vw, 3rem); background: #fff8f5; color: #332330; }
+.scan-gallery > :is(header, p, ul) { max-width: 72rem; margin-inline: auto; }
+.scan-gallery header { margin-bottom: 1.5rem; }
+.scan-gallery header a, .scan-gallery-filename { color: #762946; text-underline-offset: .22em; overflow-wrap: anywhere; }
+.scan-gallery h1 { font: 600 clamp(1.8rem, 5vw, 3.2rem) Georgia, serif; margin: .65rem 0 0; overflow-wrap: anywhere; }
+.scan-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; list-style: none; padding: 0; }
+.scan-gallery-grid li { min-width: 0; background: white; border: 1px solid #eadbe0; border-radius: .85rem; padding: .8rem; }
+.scan-gallery-grid :is(img, video, audio) { display: block; width: 100%; margin-bottom: .6rem; }
+.scan-gallery-grid :is(img, video) { border-radius: .5rem; aspect-ratio: 4 / 3; object-fit: contain; background: #241a22; }

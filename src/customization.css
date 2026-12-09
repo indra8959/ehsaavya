@@ -1,0 +1,11 @@
+.customization-fields{min-width:0;border:0;border-top:1px solid #eadbd7;padding:0 0 1rem;margin:0 0 1.25rem}
+.customization-fields legend{color:var(--shop-ink);font:600 1.4rem 'Playfair Display',Georgia,serif;padding:0 .65rem 0 0;margin-bottom:.75rem}
+.customization-fields textarea{min-height:95px}
+.customization-upload .entry{font-size:.875rem}
+.customization-attachments{list-style:none;margin:0;padding:0}
+.customization-attachments li{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.5rem 0;color:var(--shop-muted);overflow-wrap:anywhere}
+.checkout-layout aside.customization-whatsapp p{display:block;color:var(--shop-muted);line-height:1.6}
+.checkout-layout aside.customization-whatsapp p:last-child{border:0;padding-top:0;font-weight:400}
+.customization-progress progress { width: 100%; accent-color: var(--shop-brand); }
+.customization-progress p { margin: .35rem 0 .75rem; overflow-wrap: anywhere; }
+.customization-errors { white-space: pre-line; }
