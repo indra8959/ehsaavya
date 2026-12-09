@@ -7,7 +7,7 @@ export const supportEmail = 'support@ehsaavya.com';
 const socialLinks = [
   ['Facebook', import.meta.env.VITE_FACEBOOK_URL],
   ['Instagram', import.meta.env.VITE_INSTAGRAM_URL],
-];
+].filter(([, url]) => Boolean(url?.trim()));
 
 export default function StoreFooter() {
   return (
@@ -27,16 +27,14 @@ export default function StoreFooter() {
             <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
           </nav>
           <section aria-labelledby="footer-contact">
-            <h2 id="footer-contact">Contact &amp; social</h2>
+            <h2 id="footer-contact">Contact</h2>
             <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
             <a href="https://wa.me/918959690512" target="_blank" rel="noopener noreferrer">WhatsApp support</a>
-            <ul className="store-footer-social">
+            {socialLinks.length > 0 && <ul className="store-footer-social">
               {socialLinks.map(([label, url]) => (
-                <li key={label}>{url
-                  ? <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
-                  : <span>{label} · Coming soon</span>}</li>
+                <li key={label}><a href={url.trim()} target="_blank" rel="noopener noreferrer">{label}</a></li>
               ))}
-            </ul>
+            </ul>}
           </section>
         </div>
         <p className="store-footer-copyright">© {new Date().getFullYear()} Ehsaavya</p>
