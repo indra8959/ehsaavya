@@ -118,6 +118,15 @@ export default function ChatBookEditor({ initial, onChange, assets }) {
 <button id="receiveVideo" type="button">← Video receive</button>
 <button id="sendVideo" type="button">Video send →</button>
 </div>
+<fieldset className="time-tools">
+<legend>View once messages</legend>
+<div className="message-tools">
+<button id="receiveOncePhoto" type="button">← View once photo receive</button>
+<button id="sendOncePhoto" type="button">View once photo send →</button>
+<button id="receiveOnceVideo" type="button">← View once video receive</button>
+<button id="sendOnceVideo" type="button">View once video send →</button>
+</div>
+</fieldset>
 <input id="videoFiles" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" multiple hidden />
 <input id="documentFiles" type="file" multiple hidden />
 <input id="voiceFiles" type="file" accept="audio/*,.ogg,.opus,.m4a,.aac,.mp3,.wav,.webm" multiple hidden />

@@ -151,7 +151,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     if (!message.startsWith('[Attachment:') || !message.endsWith(']')) return null;
     try {
       const attachment = JSON.parse(message.slice('[Attachment:'.length, -1));
-      if (['document', 'voice', 'video', 'audio-call', 'video-call', 'location'].includes(attachment?.kind) &&
+      if (['document', 'voice', 'video', 'audio-call', 'video-call', 'location', 'once-photo', 'once-video'].includes(attachment?.kind) &&
           typeof attachment.name === 'string' && typeof attachment.detail === 'string') return attachment;
     } catch {}
     return null;
@@ -313,6 +313,21 @@ export function mountChatBook(root, initial, onChange, assets) {
     ctx.fillStyle = color;
     if (attachment.kind === 'audio-call' || attachment.kind === 'video-call') {
       drawCall(attachment, x, y, color, right);
+      ctx.restore();
+      return;
+    }
+    if (attachment.kind.startsWith('once-')) {
+      ctx.beginPath();
+      ctx.arc(x + 34, y + 34, 23, 0, 2 * Math.PI);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      paint('1', x + 34, y + 43, font(27, 'system-ui, sans-serif'), color, 0, 'center');
+      paint(attachment.kind === 'once-photo' ? 'Photo' : 'Video', x + 88, y + 29,
+        font(30, 'system-ui, sans-serif'), color);
+      paint('View once', x + 88, y + 60, font(22, 'system-ui, sans-serif', '400'), color);
       ctx.restore();
       return;
     }
@@ -773,7 +788,7 @@ export function mountChatBook(root, initial, onChange, assets) {
       const attachmentLabel = attachment?.kind === 'document' ? 'Document · ' + attachment.name
         : attachment?.kind === 'video' ? 'Video · ' + attachment.name
           : attachment?.kind === 'location' ? 'Location · ' + attachment.name
-            : attachment?.kind.endsWith('-call') ? attachment.name : 'Voice message';
+            : attachment?.kind.endsWith('-call') || attachment?.kind.startsWith('once-') ? attachment.name : 'Voice message';
       let chatText = attachment ? attachmentLabel : photoIds.length > 1 ? photoLabel + ' × ' + photoIds.length : photoIds.length ? photoLabel : message;
       if (attachment && continuation) chatText += ' · ' + continuation.replace(/\s+/g, ' ');
       chatText = chatText.replace(/\s+/g, ' ');
@@ -1196,6 +1211,13 @@ export function mountChatBook(root, initial, onChange, assets) {
     current = pages.length - 1;
     draw();
     editor.focus();
+  }
+
+  for (const type of ['Photo', 'Video']) {
+    const attachment = { kind: 'once-' + type.toLowerCase(), name: type + ' · View once', detail: 'View once' };
+    const marker = '[Attachment:' + JSON.stringify(attachment) + ']';
+    field('receiveOnce' + type).onclick = () => appendChatLines(['L: ' + marker]);
+    field('sendOnce' + type).onclick = () => appendChatLines(['R: ' + marker]);
   }
 
   function addLocation(side) {
