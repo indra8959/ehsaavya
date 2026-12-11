@@ -1,16 +1,21 @@
 """Order-scoped chat book drafts and private preview assets."""
 
 import secrets
+from contextlib import closing
 from datetime import datetime, timezone
+from hashlib import sha256
 from typing import Annotated
 
-from bson import BSON, Binary
+from bson import BSON
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from .admin import OrderId, get_order, require_admin, require_origin
 from .qr_images import read_image
+from .r2_storage import require_r2
 
 router = APIRouter(
     prefix="/api/admin/orders/{order_id}/chat-book",
@@ -33,6 +38,21 @@ class BookDraft(BaseModel):
 
 def document_key(order_id, document_id):
     return order_id if document_id == "original" else f"{order_id}:{document_id}"
+
+
+def store_asset(order_id, document_id, asset_id, data, content_type):
+    client, bucket = require_r2()
+    digest = sha256(data).hexdigest()
+    key = f"chat-books/{order_id}/{document_id}/{asset_id}/{digest}"
+    try:
+        client.put_object(Bucket=bucket, Key=key, Body=data, ContentType=content_type)
+    except (BotoCoreError, ClientError) as error:
+        raise HTTPException(502, "Could not save the chat book asset to private storage.") from error
+    return {
+        "r2_key": key,
+        "url": f"/api/admin/orders/{order_id}/chat-book/{document_id}/assets/{asset_id}",
+        "content_type": content_type,
+    }
 
 
 def lookup_document(db, order_id, document_id, projection=None):
@@ -98,14 +118,14 @@ def save_book(order_id: OrderId, document_id: DocumentId, payload: BookDraft, re
 
 @router.put("/{document_id}/assets/{asset_id}", status_code=204, dependencies=mutations)
 async def save_asset(order_id: OrderId, document_id: DocumentId, asset_id: AssetId, request: Request):
-
     db, _ = await run_in_threadpool(get_order, request, order_id)
     await run_in_threadpool(lookup_document, db, order_id, document_id, {"_id": 1})
     data, content_type = await read_image(request)
+    reference = await run_in_threadpool(store_asset, order_id, document_id, asset_id, data, content_type)
     await run_in_threadpool(
         db.order_chat_book_assets.update_one,
         {"_id": f"{document_key(order_id, document_id)}:{asset_id}"},
-        {"$set": {"data": Binary(data), "content_type": content_type}},
+        {"$set": reference, "$unset": {"data": ""}},
         upsert=True,
     )
     return Response(status_code=204)
@@ -116,5 +136,23 @@ def read_asset(order_id: OrderId, document_id: DocumentId, asset_id: AssetId, re
     asset = request.app.state.db.order_chat_book_assets.find_one({"_id": f"{document_key(order_id, document_id)}:{asset_id}"})
     if not asset:
         raise HTTPException(404, "Chat book image unavailable.")
-    return Response(content=asset["data"], media_type=asset["content_type"],
-                    headers={"X-Content-Type-Options": "nosniff"})
+    headers = {"X-Content-Type-Options": "nosniff"}
+    if "r2_key" not in asset:
+        return Response(content=asset["data"], media_type=asset["content_type"], headers=headers)
+
+    client, bucket = require_r2()
+    try:
+        stored = client.get_object(Bucket=bucket, Key=asset["r2_key"])
+    except ClientError as error:
+        if error.response["Error"]["Code"] in {"NoSuchKey", "404"}:
+            raise HTTPException(404, "Chat book image unavailable.") from error
+        raise HTTPException(502, "Could not read the chat book asset from private storage.") from error
+    except BotoCoreError as error:
+        raise HTTPException(502, "Could not read the chat book asset from private storage.") from error
+
+    def chunks():
+        with closing(stored["Body"]) as body:
+            yield from body.iter_chunks(chunk_size=64 * 1024)
+
+    headers["Content-Length"] = str(stored["ContentLength"])
+    return StreamingResponse(chunks(), media_type=asset["content_type"], headers=headers)
