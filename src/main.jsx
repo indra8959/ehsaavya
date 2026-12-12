@@ -6,7 +6,7 @@ import AccountActionIcon from './AccountActionIcon.jsx';
 import './styles.css';
 import HomePage from './HomePage.jsx';
 import AdminPage from './AdminPage.jsx';
-import ScanGalleryPage from './ScanGalleryPage.jsx';
+import ScanGalleryPage, { SingleScanPhoto } from './ScanGalleryPage.jsx';
 import { trackStorefront } from './analytics.js';
 import ProfilePage from './ProfilePage.jsx';
 import SignOutButton from './SignOutButton.jsx';
@@ -443,6 +443,7 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <CatalogProvider><StorefrontPageTitle /><Routes>
       <Route path="/gallery/:galleryId" element={<><ScrollOnNavigation /><ScanGalleryPage /></>} />
+      <Route path="/photo/:source/:imageId" element={<><ScrollOnNavigation /><SingleScanPhoto /></>} />
       <Route path="/admin/*" element={<><ScrollOnNavigation /><AdminPage /></>} />
       <Route path="*" element={<App />} />
     </Routes></CatalogProvider>

@@ -16,7 +16,7 @@ from pymongo import ReturnDocument
 from starlette.concurrency import run_in_threadpool
 
 from .admin import OrderId, get_order, require_admin, require_origin
-from .qr_images import ImageId, qr_origin
+from .qr_images import ImageId, photo_page_redirect, photo_page_url, qr_origin
 from .r2_storage import require_r2, upload_to_r2
 
 router = APIRouter(
@@ -61,7 +61,8 @@ def gallery_files(db, order_id, ids):
 def view(record):
     share_url = None
     if record.get("shared") and record["state"] in {"ready", "locked"}:
-        share_url = f"{qr_origin()}/api/scanned-images/{record['_id']}"
+        share_url = (photo_page_url("scan", record["_id"]) if is_scan_image(record)
+                     else f"{qr_origin()}/api/scanned-images/{record['_id']}")
     return {
         "shareUrl": share_url, "filename": record.get("filename"), "size": record.get("size"),
         "id": record["_id"], "title": record["title"], "pageNumber": record["page_number"],
@@ -205,7 +206,17 @@ def open_shared_scan(image_id: ImageId, request: Request):
     })
     if not record:
         raise HTTPException(404, "Shared file not found.")
-    return redirect_scan(record)
+    if is_scan_image(record):
+        page = photo_page_redirect(request, "scan", image_id)
+        if page:
+            return page
+    response = redirect_scan(record)
+    response.headers["Vary"] = "Accept"
+    return response
+
+
+def is_scan_image(record):
+    return record.get("content_type", "image/*").startswith("image/")
 
 
 def redirect_scan(record):

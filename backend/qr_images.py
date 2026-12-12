@@ -43,6 +43,17 @@ def qr_origin():
     return origin.rstrip("/")
 
 
+def photo_page_url(source, image_id):
+    return f"{qr_origin()}/photo/{source}/{image_id}"
+
+
+def photo_page_redirect(request, source, image_id):
+    if "text/html" in request.headers.get("accept", "").lower():
+        return RedirectResponse(photo_page_url(source, image_id), status_code=302, headers={
+            "Cache-Control": "no-store", "Vary": "Accept",
+        })
+
+
 @router.post("/api/admin/qr-images", status_code=201, dependencies=[Depends(require_admin), Depends(require_origin)])
 async def upload_qr_image(request: Request):
     client, bucket = require_r2()
@@ -55,16 +66,19 @@ async def upload_qr_image(request: Request):
         )
     except (BotoCoreError, ClientError) as error:
         raise HTTPException(502, "R2 could not save the image. Check the storage configuration.") from error
-    return {"url": f"{qr_origin()}/api/qr-images/{image_id}"}
+    return {"url": photo_page_url("qr", image_id)}
 
 
 @router.get("/api/qr-images/{image_id}")
-def open_qr_image(image_id: ImageId):
+def open_qr_image(image_id: ImageId, request: Request):
+    page = photo_page_redirect(request, "qr", image_id)
+    if page:
+        return page
     client, bucket = require_r2()
     url = client.generate_presigned_url(
         "get_object", Params={"Bucket": bucket, "Key": f"qr-images/{image_id}"}, ExpiresIn=300,
     )
     return RedirectResponse(url, status_code=302, headers={
         "Cache-Control": "no-store",
-        "Referrer-Policy": "no-referrer",
+        "Referrer-Policy": "no-referrer", "Vary": "Accept",
     })
