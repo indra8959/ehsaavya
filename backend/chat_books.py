@@ -1,5 +1,6 @@
 """Order-scoped chat book drafts and private preview assets."""
 
+import re
 import secrets
 from contextlib import closing
 from datetime import datetime, timezone
@@ -15,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .admin import OrderId, get_order, require_admin, require_origin
 from .qr_images import read_image
-from .r2_storage import require_r2
+from .r2_storage import r2_config, remove_r2_file, require_r2
 
 router = APIRouter(
     prefix="/api/admin/orders/{order_id}/chat-book",
@@ -56,7 +57,9 @@ def store_asset(order_id, document_id, asset_id, data, content_type):
 
 
 def lookup_document(db, order_id, document_id, projection=None):
-    book = db.order_chat_books.find_one({"_id": document_key(order_id, document_id)}, projection)
+    book = db.order_chat_books.find_one(
+        {"_id": document_key(order_id, document_id), "deleting": {"$ne": True}}, projection,
+    )
     if not book:
         raise HTTPException(404, "Chat book document not found.")
     return book
@@ -68,12 +71,12 @@ def list_books(order_id: OrderId, request: Request):
     books = db.order_chat_books.aggregate([
         {"$match": {"$or": [{"order_id": order_id}, {"_id": order_id}]}},
         {"$sort": {"updated_at": -1, "_id": 1}},
-        {"$project": {"document_id": 1, "title": 1, "updated_at": 1,
+        {"$project": {"document_id": 1, "title": 1, "updated_at": 1, "deleting": 1,
                       "pageCount": {"$size": {"$ifNull": ["$pages", []]}}}},
     ])
     return {"documents": [
         {"id": row.get("document_id", "original"), "title": row.get("title", "Original chat book"),
-         "pageCount": row["pageCount"], "updatedAt": row.get("updated_at")}
+         "pageCount": row["pageCount"], "updatedAt": row.get("updated_at"), "deleting": row.get("deleting", False)}
         for row in books
     ]}
 
@@ -108,12 +111,41 @@ def save_book(order_id: OrderId, document_id: DocumentId, payload: BookDraft, re
     if len(BSON.encode(data)) > 8 * 1024 * 1024:
         raise HTTPException(413, "This draft is too large to save.")
     result = db.order_chat_books.update_one(
-        {"_id": document_key(order_id, document_id), "revision": payload.revision},
+        {"_id": document_key(order_id, document_id), "revision": payload.revision, "deleting": {"$ne": True}},
         {"$set": data, "$inc": {"revision": 1}},
     )
     if not result.matched_count:
         raise HTTPException(409, "This book was edited in another tab. Copy any unsaved edits before reloading.")
     return {"revision": payload.revision + 1}
+
+
+@router.delete("/{document_id}", status_code=204, dependencies=mutations)
+def delete_book(order_id: OrderId, document_id: DocumentId, request: Request):
+    db, _ = get_order(request, order_id)
+    key = document_key(order_id, document_id)
+    books = db.order_chat_books
+    if not books.update_one({"_id": key}, {"$set": {"deleting": True}}).matched_count:
+        return Response(status_code=204)
+
+    assets = db.order_chat_book_assets
+    match = {"_id": {"$regex": "^" + re.escape(key) + r":[0-9a-f-]{36}$"}}
+    storage = r2_config()
+    if storage is None and assets.find_one({**match, "r2_key": {"$exists": True}}, {"_id": 1}):
+        raise HTTPException(503, "Private file storage is unavailable. Retry deletion later.")
+    if storage:
+        client, bucket = storage
+        prefix = f"chat-books/{order_id}/{document_id}/"
+        try:
+            for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+                objects = [{"Key": row["Key"]} for row in page.get("Contents", [])]
+                if objects and client.delete_objects(Bucket=bucket, Delete={"Objects": objects}).get("Errors"):
+                    raise HTTPException(502, "Some chat book files could not be deleted. Retry deletion.")
+        except (BotoCoreError, ClientError) as error:
+            raise HTTPException(502, "Could not delete chat book files. Retry deletion.") from error
+
+    assets.delete_many(match)
+    books.delete_one({"_id": key, "deleting": True})
+    return Response(status_code=204)
 
 
 @router.put("/{document_id}/assets/{asset_id}", status_code=204, dependencies=mutations)
@@ -122,18 +154,27 @@ async def save_asset(order_id: OrderId, document_id: DocumentId, asset_id: Asset
     await run_in_threadpool(lookup_document, db, order_id, document_id, {"_id": 1})
     data, content_type = await read_image(request)
     reference = await run_in_threadpool(store_asset, order_id, document_id, asset_id, data, content_type)
+    asset_match = {"_id": f"{document_key(order_id, document_id)}:{asset_id}"}
     await run_in_threadpool(
         db.order_chat_book_assets.update_one,
-        {"_id": f"{document_key(order_id, document_id)}:{asset_id}"},
+        asset_match,
         {"$set": reference, "$unset": {"data": ""}},
         upsert=True,
     )
+    try:
+        await run_in_threadpool(lookup_document, db, order_id, document_id, {"_id": 1})
+    except HTTPException:
+        await run_in_threadpool(remove_r2_file, reference["r2_key"])
+        await run_in_threadpool(db.order_chat_book_assets.delete_one, {**asset_match, "r2_key": reference["r2_key"]})
+        raise
     return Response(status_code=204)
 
 
 @router.get("/{document_id}/assets/{asset_id}")
 def read_asset(order_id: OrderId, document_id: DocumentId, asset_id: AssetId, request: Request):
-    asset = request.app.state.db.order_chat_book_assets.find_one({"_id": f"{document_key(order_id, document_id)}:{asset_id}"})
+    db = request.app.state.db
+    lookup_document(db, order_id, document_id, {"_id": 1})
+    asset = db.order_chat_book_assets.find_one({"_id": f"{document_key(order_id, document_id)}:{asset_id}"})
     if not asset:
         raise HTTPException(404, "Chat book image unavailable.")
     headers = {"X-Content-Type-Options": "nosniff"}

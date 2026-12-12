@@ -336,6 +336,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .admin .chat-book .export-quality{width:auto;max-width:100%}
 .admin .chat-book .export-status{text-align:center}
 .admin .chat-book #pageLabel{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.admin .chat-book .page-jump{display:flex;align-items:center;gap:6px}
+.admin .chat-book #pageJump{width:5.5rem;margin:0}
 .admin .chat-book canvas{display:block;background:#fff;width:min(100%,620px);height:auto;margin:auto;box-shadow:0 7px 24px #0006}
 @media (min-width:761px){
 .admin .chat-book{grid-template-columns:minmax(310px,395px) minmax(0,1fr);height:100vh;height:100dvh;min-height:0}

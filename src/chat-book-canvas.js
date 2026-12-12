@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import {formatWhatsAppImport, parseWhatsAppExport} from './whatsapp-import.js';
 
 export function mountChatBook(root, initial, onChange, assets) {
   const qrCodes = new Map();
@@ -8,12 +9,12 @@ export function mountChatBook(root, initial, onChange, assets) {
   const field = id => root.querySelector('#' + id);
   let loaded = false;
   const bubbleColorInputs = ['leftColorStart', 'leftColorEnd', 'rightColor'];
-  const inputs = ['left','right','date','time','start','messages','quote','fontChoice','replyNameFont','showTopDate','exportQuality','pageNumberFont','pageNumberSide','headerFont', ...bubbleColorInputs];
+  const inputs = ['left','right','date','time','start','messages','quote','fontChoice','replyNameFont','showTopDate','exportQuality','pageNumberFont','headerFont', ...bubbleColorInputs];
   const canvas = field('art');
   let ctx = canvas.getContext('2d');
   let exporting = false;
   const timeSuffix = /\s*\[time:\s*([^\[\]]+)\]\s*$/i;
-  const replySuffix = /\s*\[reply:(null|\["[LR]","(?:[^"\\]|\\.)*"\])\]\s*$/;
+  const replySuffix = /\s*\[reply:(null|\["[LR]","(?:[^"\\]|\\.)*"(?:,"status"(?:,"[0-9a-f-]{36}")?)?\])\]\s*$/;
   const reactionSuffix = /\s*\[reaction:("(?:[^"\\]|\\.)*")\]\s*$/;
   const reactions = {
     reactLike: '👍', reactLove: '❤️', reactLaugh: '😂',
@@ -22,7 +23,7 @@ export function mountChatBook(root, initial, onChange, assets) {
   const photoMarker = /^\[Photos?: ([a-f0-9-]{36}(?:,[a-f0-9-]{36})*)\](?: \[caption:("(?:[^"\\]|\\.)*")\])?$/i;
   const photoLabel = '📷 Photo';
   const photos = new Map();
-  let photoSide = 'R';
+  let photoSelection;
   const fonts = {
     reference: '"Snell Roundhand", "Apple Chancery", "Segoe Script", cursive',
     niconne: 'Niconne, cursive',
@@ -55,15 +56,28 @@ export function mountChatBook(root, initial, onChange, assets) {
   let chatBlocks = [];
   let current = 0;
   let start = 55;
-  const hiddenHeaders = new Set();
+  const headerOverrides = new Set();
+  const numberSides = new Map();
+  const defaultNumberSide = initial?.pageNumberSide === 'left' ? 'left' : 'right';
+  const isHeaderHidden = index => (index !== 0) !== headerOverrides.has(index);
+  const numberSide = index => numberSides.get(index) ?? defaultNumberSide;
 
   const sidePrefix = /^[ \t]*([LR]):[ \t]*/i;
   const dateDirective = /^[ \t]*\/date[ \t]+(.+)$/i;
 
   try {
     const draft = initial;
-    if (Array.isArray(draft?.hiddenHeaders)) {
-      for (const index of draft.hiddenHeaders) if (Number.isInteger(index) && index >= 0) hiddenHeaders.add(index);
+    if (Array.isArray(draft?.headerOverrides)) {
+      for (const index of draft.headerOverrides) {
+        if (Number.isInteger(index) && index >= 0) headerOverrides.add(index);
+      }
+    } else if (Array.isArray(draft?.hiddenHeaders) && draft.hiddenHeaders.includes(0)) {
+      headerOverrides.add(0);
+    }
+    for (const [index, side] of Object.entries(draft?.pageNumberSides ?? {})) {
+      if (/^(0|[1-9][0-9]*)$/.test(index) && (side === 'left' || side === 'right')) {
+        numberSides.set(Number(index), side);
+      }
     }
     if (draft) for (const id of inputs) {
       if (id === 'quote' || id === 'showTopDate') field(id).checked = draft[id] ?? (id === 'quote');
@@ -584,7 +598,29 @@ export function mountChatBook(root, initial, onChange, assets) {
     const inset = x + 42;
     const offset = row.quote ? 116 : 0;
     const fileCardShift = isFileCard(row.attachment) && row.qrUrl ? -13 : 0;
-    if (row.quote) {
+    if (row.statusReply) {
+      const preview = photos.get(row.statusPhotoId);
+      const cardX = x + 18;
+      const cardWidth = width - 36;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cardX, y + 13, cardWidth, 101, 15);
+      ctx.clip();
+      ctx.fillStyle = color === '#fff' ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.075)';
+      ctx.fillRect(cardX, y + 13, cardWidth, 101);
+      ctx.fillStyle = color === '#fff' ? '#80e0c5' : '#087b67';
+      ctx.fillRect(cardX, y + 13, 7, 101);
+      const quoteWidth = cardWidth - (preview ? 140 : 48);
+      paint(row.speaker ? row.speaker + ' · Status' : 'Status', cardX + 24, y + 50,
+        font(25, replyNameFamily(), '400'), ctx.fillStyle, 0, 'left', quoteWidth);
+      paint(row.quote, cardX + 24, y + 91, font(29), color, 0, 'left', quoteWidth);
+      if (preview) {
+        const crop = Math.min(preview.width, preview.height);
+        ctx.drawImage(preview, (preview.width - crop) / 2, (preview.height - crop) / 2,
+          crop, crop, end - 115, y + 13, 97, 101);
+      }
+      ctx.restore();
+    } else if (row.quote) {
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.moveTo(x + 40, y + 13);
@@ -647,7 +683,7 @@ export function mountChatBook(root, initial, onChange, assets) {
   function renderPage() {
     ctx.fillStyle = '#fdfdfd';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const headerHidden = hiddenHeaders.has(current);
+    const headerHidden = isHeaderHidden(current);
     if (!headerHidden) {
       ctx.fillStyle = '#d7d7d7';
       ctx.beginPath();
@@ -673,7 +709,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     }
     ctx.fillStyle = '#000';
     const numberBoxWidth = 218;
-    const numberBoxX = field('pageNumberSide').value === 'left' ? 174 : 1108;
+    const numberBoxX = numberSide(current) === 'left' ? 174 : 1108;
     ctx.fillRect(numberBoxX, 2139, numberBoxWidth, 67);
     paint(String(start + current), numberBoxX + numberBoxWidth / 2, 2182, font(37, pageNumberFamily()), '#fff', 0, 'center');
   }
@@ -685,8 +721,13 @@ export function mountChatBook(root, initial, onChange, assets) {
   function draw() {
     renderPage();
     syncSaveButton();
-    const headerHidden = hiddenHeaders.has(current);
+    const headerHidden = isHeaderHidden(current);
+    field('pageNumberSide').value = numberSide(current);
     field('pageLabel').textContent = (current + 1) + ' / ' + pages.length;
+    const jump = field('pageJump');
+    jump.min = start;
+    jump.max = start + pages.length - 1;
+    jump.value = start + current;
     field('header').textContent = headerHidden ? 'Is page ka header dikhayein' : 'Is page ka header hatayein';
     field('prev').disabled = current === 0;
     field('next').disabled = current + 1 === pages.length;
@@ -728,7 +769,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     return text.split(/\r?\n/).flatMap(line => line.trim() ? wrap(line.trim(), width, font(39), 3) : ['']);
   }
 
-  function update(followLatest = false) {
+  function update(followLatest = false, persist = true) {
     if (lifecycle.signal.aborted) return;
     const oldCount = pages.length;
     const wasOnLast = current === oldCount - 1;
@@ -737,7 +778,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     const showTopDate = field('showTopDate').checked;
     let page = {date: showTopDate ? date : '', rows: []};
     pages = [page];
-    const contentTop = (pageIndex = pages.length - 1) => hiddenHeaders.has(pageIndex) ? (showTopDate && date ? 265 : 149) : 646;
+    const contentTop = (pageIndex = pages.length - 1) => isHeaderHidden(pageIndex) ? (showTopDate && date ? 265 : 149) : 646;
     let y = contentTop();
     let previous;
     function newPage() {
@@ -840,14 +881,14 @@ export function mountChatBook(root, initial, onChange, assets) {
         const chunk = lines.slice(index, index + capacity);
         index += chunk.length;
         const height = base + (chunk.length - 1) * 49;
-        page.rows.push({side, lines: chunk, quote: reply, speaker, time, height, y, photo: rowPhoto, photoIds: rowPhoto ? photoIds : [], attachment: rowAttachment, reaction: rowReaction, qrUrl: rowQr, qrLogo, qrLogoId, qrOverlay, qrRenderSize});
+        page.rows.push({lineIndex, side, lines: chunk, quote: reply, statusReply: Boolean(reply && quoted?.[2] === 'status'), statusPhotoId: quoted?.[3], speaker, time, height, y, photo: rowPhoto, photoIds: rowPhoto ? photoIds : [], attachment: rowAttachment, reaction: rowReaction, qrUrl: rowQr, qrLogo, qrLogoId, qrOverlay, qrRenderSize});
         y += height + 19 + reactionSpace;
       }
       previous = {side, message: chatText};
     }
     current = followLatest && wasOnLast && pages.length > oldCount ? pages.length - 1 : Math.min(current, pages.length - 1);
     draw();
-    saveDraft();
+    if (persist) saveDraft();
     syncMessageControls();
   }
 
@@ -856,11 +897,13 @@ export function mountChatBook(root, initial, onChange, assets) {
       id, id === 'quote' || id === 'showTopDate' ? field(id).checked : field(id).value
     ]));
     draft.messageFormat = 2;
-    draft.hiddenHeaders = [...hiddenHeaders];
+    draft.headerOverrides = [...headerOverrides];
+    draft.pageNumberSide = defaultNumberSide;
+    draft.pageNumberSides = Object.fromEntries(numberSides);
     if (loaded && !lifecycle.signal.aborted) {
       const savedPages = pages.map(({ date, rows }, index) => ({
-        number: start + index, date, headerHidden: hiddenHeaders.has(index),
-        rows: rows.map(({ photo, ...row }) => ({
+        number: start + index, date, headerHidden: isHeaderHidden(index), pageNumberSide: numberSide(index),
+        rows: rows.map(({ photo, lineIndex, ...row }) => ({
         ...row, ...(photo ? { photo: { width: photo.width, height: photo.height } } : {}),
       })),
       }));
@@ -991,7 +1034,7 @@ export function mountChatBook(root, initial, onChange, assets) {
         options.push(new Option(name + ' — ' + preview, value));
       }
       if (message.reply && !seen.has(JSON.stringify(message.reply))) {
-        options.push(new Option('Saved quote — ' + Array.from(message.reply[1]).slice(0, 75).join(''), JSON.stringify(message.reply)));
+        options.push(new Option((message.reply[2] === 'status' ? 'Status — ' : 'Saved quote — ') + Array.from(message.reply[1]).slice(0, 75).join(''), JSON.stringify(message.reply)));
       }
     }
     select.replaceChildren(...options);
@@ -1119,13 +1162,33 @@ export function mountChatBook(root, initial, onChange, assets) {
   };
   field('useLeft').onclick = () => setMessageSide('L');
   field('useRight').onclick = () => setMessageSide('R');
+  field('pageNumberSide').onchange = event => {
+    const side = event.target.value;
+    if (side === defaultNumberSide) numberSides.delete(current);
+    else numberSides.set(current, side);
+    draw();
+    saveDraft();
+  };
   field('header').onclick = () => {
-    if (hiddenHeaders.has(current)) hiddenHeaders.delete(current);
-    else hiddenHeaders.add(current);
+    if (headerOverrides.has(current)) headerOverrides.delete(current);
+    else headerOverrides.add(current);
     update();
   };
   field('prev').onclick = () => { current--; draw(); };
   field('next').onclick = () => { current++; draw(); };
+  const pageJump = field('pageJump');
+  function goToPage() {
+    if (!pageJump.reportValidity()) return;
+    current = pageJump.valueAsNumber - start;
+    draw();
+  }
+  field('goToPage').onclick = goToPage;
+  pageJump.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      goToPage();
+    }
+  }, { signal: lifecycle.signal });
   function displayPhoto(image) {
     const ratio = Math.min(1, 640 / image.width, 550 / image.height);
     return {image, width: Math.max(1, Math.round(image.width * ratio)), height: Math.max(1, Math.round(image.height * ratio))};
@@ -1194,7 +1257,7 @@ export function mountChatBook(root, initial, onChange, assets) {
   }
 
   async function restorePhotos() {
-    const ids = new Set(messages.flatMap(message => [message.qrLogoId, message.thumbnailId, ...message.photoIds.slice(0, 4)].filter(Boolean)));
+    const ids = new Set(messages.flatMap(message => [message.qrLogoId, message.thumbnailId, message.reply?.[3], ...message.photoIds.slice(0, 4)].filter(Boolean)));
     if (!ids.size) return;
     await Promise.allSettled([...ids].map(async id => {
       const blob = await assets.read(id, lifecycle.signal);
@@ -1203,28 +1266,145 @@ export function mountChatBook(root, initial, onChange, assets) {
     update();
   }
 
-  function appendChatLines(lines) {
+  function chatInsertionPoint() {
+    const {editor, start, end} = selectedLine();
+    return {text: editor.value, offset: editor.selectionStart === start ? start : end};
+  }
+
+  function insertChatLines(lines, {text, offset} = chatInsertionPoint()) {
+    if (lifecycle.signal.aborted) return;
     const editor = field('messages');
-    const separator = editor.value && !editor.value.endsWith('\n') ? '\n' : '';
-    editor.setRangeText(separator + lines.join('\n'), editor.value.length, editor.value.length, 'end');
-    update(true);
-    current = pages.length - 1;
+    if (editor.value !== text) {
+      const previousText = text.slice(0, offset);
+      const nextText = text.slice(offset);
+      if (editor.value.startsWith(previousText)) offset = previousText.length;
+      else if (editor.value.endsWith(nextText)) offset = editor.value.length - nextText.length;
+      else offset = chatInsertionPoint().offset;
+    }
+    const before = offset > 0 && editor.value[offset - 1] !== '\n' ? '\n' : '';
+    const after = offset < editor.value.length && editor.value[offset] !== '\n' ? '\n' : '';
+    const content = lines.join('\n');
+    editor.setRangeText(before + content + after, offset, offset, 'end');
+    const insertedAt = offset + before.length;
+    const insertedEnd = insertedAt + content.length;
+    editor.setSelectionRange(insertedEnd, insertedEnd);
+    update();
+    const insertedIndex = chatBlocks.findIndex(block => block.start === insertedAt);
+    const page = pages.findIndex(item => item.rows.some(row => row.lineIndex === insertedIndex));
+    if (page >= 0) current = page;
     draw();
     editor.focus();
   }
 
+  field('importWhatsApp').onclick = async event => {
+    const button = event.currentTarget;
+    const picker = field('whatsappExport');
+    const pasteBox = field('whatsappPaste');
+    const pastedText = pasteBox.value;
+    const feedback = field('whatsappImportFeedback');
+    const file = picker.files[0];
+    if (!pastedText.trim() && !file) {
+      feedback.textContent = 'WhatsApp export ki .txt file select karein ya uska text paste karein.';
+      return;
+    }
+    button.disabled = true;
+    try {
+      const imported = parseWhatsAppExport(pastedText.trim() ? pastedText : await file.text());
+      if (lifecycle.signal.aborted) return;
+      const authors = [...new Set(imported.map(message => message.author))];
+      if (!authors.length || authors.length > 2) {
+        feedback.textContent = 'Ek individual WhatsApp chat ka export upload ya paste karein.';
+        return;
+      }
+      const editor = field('messages');
+      const oldDraft = {text: editor.value, left: field('left').value, right: field('right').value,
+        quote: field('quote').checked, page: current};
+      const appending = Boolean(oldDraft.text.trim());
+      if (appending && (authors[0] === oldDraft.right || authors[1] === oldDraft.left)) authors.reverse();
+      if (field('whatsappSwapSides').checked) authors.reverse();
+      const leftAuthor = authors.length === 1 && appending &&
+        ((authors[0] === oldDraft.right) !== field('whatsappSwapSides').checked) ? undefined : authors[0];
+      const importedText = formatWhatsAppImport(imported, leftAuthor, field('whatsappDateOrder').value === 'month');
+      const separator = appending && !oldDraft.text.endsWith('\n') ? '\n' : '';
+      const insertionPoint = appending ? oldDraft.text.length + separator.length : 0;
+      editor.value = appending ? oldDraft.text + separator + importedText : importedText;
+      editor.setSelectionRange(insertionPoint, insertionPoint);
+      if (!appending) {
+        field('left').value = authors[0];
+        field('right').value = authors[1] || '';
+        field('quote').checked = false;
+        current = 0;
+      }
+      update(false, false);
+      if (pages.length > 1000) {
+        editor.value = oldDraft.text;
+        field('left').value = oldDraft.left;
+        field('right').value = oldDraft.right;
+        field('quote').checked = oldDraft.quote;
+        current = oldDraft.page;
+        update(false, false);
+        feedback.textContent = 'Is import se book ki 1,000 se zyada pages ban rahi hain. Baaki chat nayi book mein import karein.';
+        return;
+      }
+      saveDraft();
+      picker.value = '';
+      pasteBox.value = '';
+      feedback.textContent = imported.length + ' messages import hue · ' + pages.length + ' pages.';
+    } catch {
+      feedback.textContent = 'WhatsApp export read nahi ho saka.';
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  async function addStatusReply(side) {
+    const insertion = chatInsertionPoint();
+    const caption = field('statusCaption').value.trim();
+    const file = field('statusPhoto').files[0];
+    const reply = field('statusReply').value.trim().replace(/\s*\r?\n\s*/g, ' ');
+    const feedback = field('statusReplyFeedback');
+    if ((!caption && !file) || !reply) {
+      feedback.textContent = 'Status text ya photo aur reply add karein.';
+      return;
+    }
+    const buttons = [field('receiveStatusReply'), field('sendStatusReply')];
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const quote = [side === 'L' ? 'R' : 'L', caption || 'Photo', 'status'];
+      if (file) {
+        feedback.textContent = 'Status photo upload ho rahi hai…';
+        const photo = await loadPhoto(file);
+        const id = crypto.randomUUID();
+        await persistPhoto(id, photo);
+        photos.set(id, photo);
+        quote.push(id);
+      }
+      if (lifecycle.signal.aborted) return;
+      insertChatLines([messageLine({body: side + ': ' + reply, reply: quote})], insertion);
+      for (const id of ['statusCaption', 'statusPhoto', 'statusReply']) field(id).value = '';
+      feedback.textContent = 'Status reply add ho gaya.';
+    } catch {
+      feedback.textContent = 'Status photo add nahi ho saki. Dobara try karein.';
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+
+  field('receiveStatusReply').onclick = () => addStatusReply('L');
+  field('sendStatusReply').onclick = () => addStatusReply('R');
+
   for (const type of ['Photo', 'Video']) {
     const attachment = { kind: 'once-' + type.toLowerCase(), name: type + ' · View once', detail: 'View once' };
     const marker = '[Attachment:' + JSON.stringify(attachment) + ']';
-    field('receiveOnce' + type).onclick = () => appendChatLines(['L: ' + marker]);
-    field('sendOnce' + type).onclick = () => appendChatLines(['R: ' + marker]);
+    field('receiveOnce' + type).onclick = () => insertChatLines(['L: ' + marker]);
+    field('sendOnce' + type).onclick = () => insertChatLines(['R: ' + marker]);
   }
 
   function addLocation(side) {
     const name = field('locationName').value.trim() || 'Location';
     const detail = field('locationAddress').value.trim();
     const attachment = {kind: 'location', name, detail};
-    appendChatLines([side + ': [Attachment:' + JSON.stringify(attachment) + ']']);
+    insertChatLines([side + ': [Attachment:' + JSON.stringify(attachment) + ']']);
   }
 
   field('receiveLocation').onclick = () => addLocation('L');
@@ -1236,7 +1416,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     const detail = field('callStatus').value;
     const duration = detail === 'Completed' ? field('callDuration').value.trim() : '';
     const attachment = {kind, name, detail, duration};
-    appendChatLines([side + ': [Attachment:' + JSON.stringify(attachment) + ']']);
+    insertChatLines([side + ': [Attachment:' + JSON.stringify(attachment) + ']']);
   }
 
   field('receiveCall').onclick = () => addCall('L');
@@ -1339,11 +1519,15 @@ export function mountChatBook(root, initial, onChange, assets) {
     const picker = field(kind + 'Files');
     const receive = field('receive' + title);
     const send = field('send' + title);
-    let side = 'R';
-    receive.onclick = () => { side = 'L'; picker.click(); };
-    send.onclick = () => { side = 'R'; picker.click(); };
+    let selection;
+    function choose(side) {
+      selection = {side, insertion: chatInsertionPoint()};
+      picker.click();
+    }
+    receive.onclick = () => choose('L');
+    send.onclick = () => choose('R');
     picker.onchange = async () => {
-      const selectedSide = side;
+      const {side, insertion} = selection;
       const files = [...picker.files];
       picker.value = '';
       if (!files.length) return;
@@ -1357,7 +1541,7 @@ export function mountChatBook(root, initial, onChange, assets) {
           const detail = kind === 'document' ? documentDetail(file) : await voiceDetail(file);
           return {attachment: {kind, name: file.name, detail}};
         }));
-        appendChatLines(results.map(({attachment}) => selectedSide + ': [Attachment:' + JSON.stringify(attachment) + ']'));
+        insertChatLines(results.map(({attachment}) => side + ': [Attachment:' + JSON.stringify(attachment) + ']'), insertion);
         const unsaved = results.filter(result => result.unsaved).length;
         status.textContent = results.length + ' ' + kind + ' message add hue.' +
           (unsaved ? ' ' + unsaved + ' thumbnail refresh ke baad restore nahi honge.' : '');
@@ -1370,14 +1554,14 @@ export function mountChatBook(root, initial, onChange, assets) {
   }
 
   function choosePhotos(side) {
-    photoSide = side;
+    photoSelection = {side, insertion: chatInsertionPoint()};
     field('photoFiles').click();
   }
 
   field('receivePhoto').onclick = () => choosePhotos('L');
   field('sendPhoto').onclick = () => choosePhotos('R');
   field('photoFiles').onchange = async event => {
-    const side = photoSide;
+    const {side, insertion} = photoSelection;
     const files = [...event.target.files];
     event.target.value = '';
     if (!files.length) return;
@@ -1406,7 +1590,7 @@ export function mountChatBook(root, initial, onChange, assets) {
     }
     if (ids.length) {
       const marker = ids.length === 1 ? '[Photo: ' + ids[0] + ']' : '[Photos: ' + ids.join(',') + ']';
-      appendChatLines([side + ': ' + marker]);
+      insertChatLines([side + ': ' + marker], insertion);
     }
     status.textContent = [
       ids.length ? ids.length + ' photo add hui.' : '',

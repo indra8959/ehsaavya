@@ -25,6 +25,7 @@ function DocumentList({ endpoint, base }) {
   const [documents, setDocuments] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -58,6 +59,26 @@ function DocumentList({ endpoint, base }) {
     }
   }
 
+  async function deleteDocument(document) {
+    if (deletingId || !window.confirm(`Permanently delete “${document.title}” and its uploaded assets?`)) return;
+    setDeletingId(document.id);
+    setError('');
+    try {
+      await request(endpoint + '/' + encodeURIComponent(document.id), { method: 'DELETE' });
+      setDocuments(items => items.filter(item => item.id !== document.id));
+    } catch (failure) {
+      setError(failure.message);
+      try {
+        const result = await request(endpoint).then(response => response.json());
+        setDocuments(result.documents);
+      } catch {
+        // Keep the current list so the admin can retry.
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return <>
     <Link to={base}>← Order details</Link>
     <h1>Chats book documents</h1>
@@ -75,7 +96,12 @@ function DocumentList({ endpoint, base }) {
           <th scope="row">{document.title}</th>
           <td>{document.pageCount}</td>
           <td>{document.updatedAt ? new Date(document.updatedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : '—'}</td>
-          <td><Link to={base + '/chat-book/' + document.id} aria-label={`Edit ${document.title}`}>Edit</Link></td>
+          <td>
+            {!document.deleting && <Link to={base + '/chat-book/' + document.id} aria-label={`Edit ${document.title}`}>Edit</Link>}{' '}
+            <button type="button" disabled={deletingId !== null} onClick={() => deleteDocument(document)}>
+              {deletingId === document.id ? 'Deleting…' : document.deleting ? 'Retry delete' : 'Delete'}
+            </button>
+          </td>
         </tr>)}</tbody>
       </table>
     </div>}

@@ -34,7 +34,7 @@ export default function ChatBookEditor({ initial, onChange, assets }) {
 <option value="times">Times New Roman</option>
 </select></div>
 </div>
-<label htmlFor="pageNumberSide">Page number box ki position</label>
+<label htmlFor="pageNumberSide">Is page ke number box ki position</label>
 <select id="pageNumberSide" defaultValue="right">
 <option value="right">Bottom right</option>
 <option value="left">Bottom left</option>
@@ -87,12 +87,28 @@ export default function ChatBookEditor({ initial, onChange, assets }) {
 </div>
 <button id="resetBubbleColors" type="button">Default colors wapas laayein</button>
 </details>
+<details>
+<summary>WhatsApp chat import karein</summary>
+<label htmlFor="whatsappExport">WhatsApp export (.txt)</label>
+<input id="whatsappExport" type="file" accept=".txt,text/plain" />
+<label htmlFor="whatsappPaste">Ya WhatsApp export ka text paste karein</label>
+<textarea id="whatsappPaste" rows={4} />
+<label htmlFor="whatsappDateOrder">Export mein date format</label>
+<select id="whatsappDateOrder">
+<option value="day">Day / Month / Year</option>
+<option value="month">Month / Day / Year</option>
+</select>
+<label className="check"><input id="whatsappSwapSides" type="checkbox" /> Left aur right swap karein</label>
+<button id="importWhatsApp" type="button">Import chat</button>
+<p id="whatsappImportFeedback" role="status"></p>
+</details>
 <label htmlFor="messages">Chat text</label>
 <div className="message-tools" aria-label="Message ki side">
 <button id="useLeft" type="button">← Left</button>
 <button id="useRight" type="button">Right →</button>
 </div>
 <textarea id="messages" placeholder="L: Hie jeet ji&#10;Kaise ho aap?&#10;R: Main theek hoon!"></textarea>
+<p>File beech mein add karne ke liye cursor us message par rakhein. Message ke start par file usse pehle, baaki jagah uske baad judegi.</p>
 <div className="message-tools" aria-label="Photo message">
 <button id="receivePhoto" type="button">← Photo receive</button>
 <button id="sendPhoto" type="button">Photo send →</button>
@@ -163,6 +179,20 @@ export default function ChatBookEditor({ initial, onChange, assets }) {
 <p id="replyHelp">Reply ki line par cursor rakhein, phir pehle ka message chunein.</p>
 </div>
 <details>
+<summary>Status reply add karein</summary>
+<label htmlFor="statusCaption">Status text or caption</label>
+<input id="statusCaption" maxLength={240} />
+<label htmlFor="statusPhoto">Status photo (optional)</label>
+<input id="statusPhoto" type="file" accept="image/*" />
+<label htmlFor="statusReply">Reply message</label>
+<textarea id="statusReply" rows={2} maxLength={2000} />
+<div className="message-tools">
+<button id="receiveStatusReply" type="button">← Incoming reply</button>
+<button id="sendStatusReply" type="button">Outgoing reply →</button>
+</div>
+<p id="statusReplyFeedback" role="status"></p>
+</details>
+<details>
 <summary>Audio / Video call add karein</summary>
 <div className="row">
 <div><label htmlFor="callKind">Call type</label><select id="callKind">
@@ -219,6 +249,10 @@ export default function ChatBookEditor({ initial, onChange, assets }) {
 <button id="prev" type="button" aria-label="Pichhla page">‹</button>
 <span id="pageLabel" aria-live="polite">1 / 1</span>
 <button id="next" type="button" aria-label="Agla page">›</button>
+<div className="page-jump">
+<input id="pageJump" type="number" step="1" required aria-label="Printed page number" />
+<button id="goToPage" type="button">Go to page</button>
+</div>
 <button id="header" type="button">Is page ka header hatayein</button>
 <select id="exportQuality" className="export-quality" aria-label="PNG quality">
 <option value="1">Standard · 1500 × 2376</option>
